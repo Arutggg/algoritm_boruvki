@@ -1,0 +1,47 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+
+# IDE — VS Code
+.vscode/
+*.code-workspace
+
+# IDE — JetBrains
+.idea/
+*.iml
+
+# IDE — Sublime
+*.sublime-project
+*.sublime-workspace
+
+# Логи
+*.log
+npm-debug.log*
+
+# Node.js
+node_modules/
+package-lock.json
+
+# Временные файлы
+*.tmp
+*.bak
+*.swp
+*~
+
+# Сборка
+dist/
+build/

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Алгоритм Борувки</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <h1 class="header__title">Алгоритм Борувки</h1>
+        <p class="header__subtitle">Построение минимального остовного дерева</p>
+    </header>
+
+    <main class="main">
+        <!-- Левая колонка: ввод -->
+        <section class="panel">
+            <div class="panel__header">Входные данные</div>
+            <div class="panel__body">
+                <!-- Переключатель режима ввода -->
+                <div class="tabs">
+                    <button class="tab tab--active" data-mode="json">JSON</button>
+                    <button class="tab" data-mode="draw">Рисование мышью</button>
+                </div>
+
+                <!-- Режим JSON -->
+                <div id="modeJson" class="mode mode--active">
+                    <div class="field">
+                        <label class="field__label" for="jsonInput">Граф (JSON):</label>
+                        <textarea id="jsonInput" class="field__input field__input--code" rows="10" spellcheck="false" placeholder='{
+  "A": {"B": 4, "C": 2},
+  "B": {"A": 4, "D": 3},
+  "C": {"A": 2, "D": 5, "E": 1},
+  "D": {"B": 3, "C": 5, "E": 6},
+  "E": {"C": 1, "D": 6}
+}'></textarea>
+                    </div>
+                    <p class="hint">Неориентированный граф: каждое ребро укажите в обоих направлениях. Веса должны быть положительными.</p>
+                </div>
+
+                <!-- Режим рисования -->
+                <div id="modeDraw" class="mode">
+                    <p class="hint hint--big">
+                        <strong>Как пользоваться:</strong><br>
+                        • Клик по пустому месту — добавить вершину<br>
+                        • Перетащить мышь от одной вершины к другой — создать ребро (откроется окно ввода веса)<br>
+                        • Правый клик по вершине или ребру — удалить<br>
+                        • Перетаскивание вершины с зажатой Shift — переместить
+                    </p>
+                    <div class="stats-mini">
+                        <span>Вершин: <strong id="drawVertexCount">0</strong></span>
+                        <span>Рёбер: <strong id="drawEdgeCount">0</strong></span>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="btnRun" class="btn btn--primary">Запустить алгоритм</button>
+                    <button id="btnExample" class="btn btn--secondary">Загрузить пример</button>
+                    <button id="btnClear" class="btn btn--ghost">Очистить всё</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Правая колонка: результат -->
+        <section class="panel">
+            <div class="panel__header">Результат</div>
+            <div class="panel__body">
+                <div class="result-row">
+                    <span class="result-row__label">Рёбра MST:</span>
+                    <span id="resultEdges" class="result-row__value">—</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-row__label">Суммарный вес:</span>
+                    <span id="resultWeight" class="result-row__value">—</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-row__label">Количество фаз:</span>
+                    <span id="resultPhases" class="result-row__value">—</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-row__label">Вершин:</span>
+                    <span id="resultVertices" class="result-row__value">—</span>
+                </div>
+
+                <div class="phase-log">
+                    <div class="phase-log__title">Журнал работы алгоритма:</div>
+                    <div id="phaseLog" class="phase-log__list">—</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Полотно визуализации -->
+    <section class="viz-panel">
+        <div class="viz-panel__header">
+            <span>Визуализация графа</span>
+            <div class="viz-controls">
+                <!-- Переключатель режима показа -->
+                <div class="switch">
+                    <button class="switch__btn switch__btn--active" data-view="result">Сразу результат</button>
+                    <button class="switch__btn" data-view="animation">Пошаговая анимация</button>
+                </div>
+
+                <!-- Управление анимацией (показывается только в режиме animation) -->
+                <div id="animControls" class="anim-controls anim-controls--hidden">
+                    <button id="btnAnimReset" class="anim-btn" title="К началу">⏮</button>
+                    <button id="btnAnimStep" class="anim-btn" title="Следующая фаза">⏭</button>
+                    <button id="btnAnimPlay" class="anim-btn" title="Авто-воспроизведение">▶</button>
+                    <span id="animPhaseInfo" class="anim-phase">—</span>
+                </div>
+            </div>
+        </div>
+        <div class="viz-panel__body">
+            <svg id="graphSvg" class="graph-svg" viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                            markerWidth="6" markerHeight="6" orient="auto">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+                    </marker>
+                </defs>
+                <g id="edgesLayer"></g>
+                <g id="weightsLayer"></g>
+                <g id="verticesLayer"></g>
+                <text id="placeholderText" x="450" y="250"
+                      text-anchor="middle" class="svg-placeholder">
+                    Загрузите пример или введите свой граф, чтобы увидеть визуализацию
+                </text>
+            </svg>
+
+            <!-- Легенда -->
+            <div class="legend">
+                <div class="legend__item"><span class="legend__swatch legend__swatch--mst"></span>Ребро MST</div>
+                <div class="legend__item"><span class="legend__swatch legend__swatch--candidate"></span>Кандидат фазы</div>
+                <div class="legend__item"><span class="legend__swatch legend__swatch--regular"></span>Обычное ребро</div>
+                <div class="legend__item legend__item--components">
+                    <span>Компоненты связности —</span>
+                    <span class="legend__swatch legend__swatch--c1"></span>
+                    <span class="legend__swatch legend__swatch--c2"></span>
+                    <span class="legend__swatch legend__swatch--c3"></span>
+                    <span class="legend__swatch legend__swatch--c4"></span>
+                    <span class="legend__swatch legend__swatch--c5"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>Курсовая работа по дисциплине «Алгоритмы и структуры данных» · НИТУ МИСИС, 2026</p>
+    </footer>
+
+    <!-- Модальное окно для ввода веса ребра -->
+    <div id="weightModal" class="modal modal--hidden">
+        <div class="modal__content">
+            <div class="modal__title">Введите вес ребра</div>
+            <div class="modal__subtitle" id="modalEdgeLabel"></div>
+            <input type="number" id="weightInput" class="field__input" min="1" max="999" value="1">
+            <div class="modal__actions">
+                <button id="modalCancel" class="btn btn--ghost">Отмена</button>
+                <button id="modalConfirm" class="btn btn--primary">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

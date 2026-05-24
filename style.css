@@ -1,0 +1,667 @@
+/* ============================================
+   Алгоритм Борувки — стили
+   Палитра: тёмно-синий акцент, янтарь, зелёный
+   ============================================ */
+
+:root {
+    /* Базовые цвета */
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --border: #e5e5e5;
+    --border-strong: #d4d4d4;
+
+    /* Текст */
+    --text: #1a1a1a;
+    --text-secondary: #525252;
+    --text-muted: #999999;
+
+    /* Акцент — тёмно-синий (графы, сети) */
+    --accent: #1e40af;
+    --accent-hover: #1e3a8a;
+    --accent-soft: #eff6ff;
+
+    /* Семантика */
+    --mst: #16a34a;             /* зелёный — выбранные рёбра MST */
+    --mst-soft: #f0fdf4;
+    --candidate: #d97706;       /* янтарный — кандидаты текущей фазы */
+    --candidate-soft: #fffbeb;
+    --regular: #94a3b8;         /* серый — обычные рёбра */
+    --danger: #dc2626;
+
+    /* Палитра компонент связности (мягкие пастельные тона) */
+    --c1: #fbbf24;  /* янтарь */
+    --c2: #60a5fa;  /* голубой */
+    --c3: #f87171;  /* розовый */
+    --c4: #a78bfa;  /* лиловый */
+    --c5: #34d399;  /* мятный */
+    --c6: #fb923c;  /* персиковый */
+    --c7: #38bdf8;  /* небесный */
+
+    /* Геометрия */
+    --radius: 6px;
+    --gap: 16px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+    padding: 32px 24px 64px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ===== Шапка ===== */
+.header {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.header__title {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.header__subtitle {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* ===== Основная сетка ===== */
+.main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+    margin-bottom: var(--gap);
+}
+
+@media (max-width: 900px) {
+    .main {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Панели ===== */
+.panel,
+.viz-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.viz-panel {
+    margin-bottom: var(--gap);
+}
+
+.panel__header,
+.viz-panel__header {
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    background: #fcfcfc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.panel__body,
+.viz-panel__body {
+    padding: 20px 16px;
+}
+
+/* ===== Табы для режимов ввода ===== */
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.tab {
+    padding: 8px 14px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: -1px;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab:hover {
+    color: var(--text);
+}
+
+.tab--active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+}
+
+.mode {
+    display: none;
+}
+
+.mode--active {
+    display: block;
+}
+
+/* ===== Поля ввода ===== */
+.field {
+    margin-bottom: 14px;
+}
+
+.field__label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+.field__input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    font-family: inherit;
+}
+
+.field__input--code {
+    font-family: "JetBrains Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 200px;
+}
+
+.field__input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ===== Подсказки ===== */
+.hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: -4px;
+    margin-bottom: 14px;
+}
+
+.hint--big {
+    font-size: 13px;
+    line-height: 1.7;
+    padding: 12px 14px;
+    background: var(--accent-soft);
+    border-radius: var(--radius);
+    color: var(--text);
+    border-left: 3px solid var(--accent);
+}
+
+.hint--big strong {
+    color: var(--accent);
+}
+
+.stats-mini {
+    display: flex;
+    gap: 18px;
+    padding: 12px 14px;
+    background: #fafafa;
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+.stats-mini strong {
+    color: var(--text);
+    font-family: "JetBrains Mono", monospace;
+}
+
+/* ===== Кнопки ===== */
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.btn {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    font-family: inherit;
+}
+
+.btn--primary {
+    background: var(--accent);
+    color: #ffffff;
+}
+
+.btn--primary:hover {
+    background: var(--accent-hover);
+}
+
+.btn--secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border-strong);
+}
+
+.btn--secondary:hover {
+    background: #f5f5f5;
+}
+
+.btn--ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border-color: var(--border);
+}
+
+.btn--ghost:hover {
+    color: var(--text);
+    background: #f5f5f5;
+}
+
+/* ===== Результат ===== */
+.result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+}
+
+.result-row:last-of-type {
+    border-bottom: none;
+}
+
+.result-row__label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+.result-row__value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+    text-align: right;
+    word-break: break-word;
+}
+
+/* ===== Журнал фаз ===== */
+.phase-log {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.phase-log__title {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+
+.phase-log__list {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    max-height: 240px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.log-phase {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    background: #fafafa;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+}
+
+.log-phase__head {
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+}
+
+.log-phase__item {
+    margin-left: 4px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.log-phase--active {
+    border-left-color: var(--candidate);
+    background: var(--candidate-soft);
+}
+
+/* ===== Переключатель режима показа ===== */
+.viz-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.switch {
+    display: inline-flex;
+    background: #f1f5f9;
+    border-radius: var(--radius);
+    padding: 2px;
+}
+
+.switch__btn {
+    padding: 6px 12px;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: inherit;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.switch__btn--active {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* ===== Управление анимацией ===== */
+.anim-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: #f1f5f9;
+    border-radius: var(--radius);
+}
+
+.anim-controls--hidden {
+    display: none;
+}
+
+.anim-btn {
+    width: 28px;
+    height: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+    font-family: inherit;
+}
+
+.anim-btn:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.anim-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.anim-phase {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-left: 6px;
+    font-family: "JetBrains Mono", monospace;
+    min-width: 80px;
+}
+
+/* ===== SVG-полотно ===== */
+.graph-svg {
+    width: 100%;
+    height: 500px;
+    background: #fcfcfc;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    cursor: default;
+    user-select: none;
+}
+
+.graph-svg.mode-draw {
+    cursor: crosshair;
+}
+
+.svg-placeholder {
+    font-size: 14px;
+    fill: var(--text-muted);
+    font-family: inherit;
+}
+
+/* SVG элементы — стили */
+.edge {
+    stroke: var(--regular);
+    stroke-width: 2;
+    fill: none;
+    transition: stroke 0.25s ease, stroke-width 0.25s ease;
+}
+
+.edge--mst {
+    stroke: var(--mst);
+    stroke-width: 4;
+}
+
+.edge--candidate {
+    stroke: var(--candidate);
+    stroke-width: 3;
+    stroke-dasharray: 6 4;
+    animation: dash 1s linear infinite;
+}
+
+@keyframes dash {
+    to { stroke-dashoffset: -20; }
+}
+
+.edge--hover {
+    stroke: var(--accent);
+    stroke-width: 3;
+}
+
+.weight-label {
+    font-size: 12px;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 600;
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+
+.weight-bg {
+    fill: var(--surface);
+    stroke: var(--border-strong);
+    stroke-width: 1;
+}
+
+.vertex {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.vertex circle {
+    fill: var(--surface);
+    stroke: var(--text);
+    stroke-width: 2;
+    transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+.vertex text {
+    fill: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    font-family: inherit;
+}
+
+.vertex--c1 circle { fill: var(--c1); stroke: var(--c1); }
+.vertex--c2 circle { fill: var(--c2); stroke: var(--c2); }
+.vertex--c3 circle { fill: var(--c3); stroke: var(--c3); }
+.vertex--c4 circle { fill: var(--c4); stroke: var(--c4); }
+.vertex--c5 circle { fill: var(--c5); stroke: var(--c5); }
+.vertex--c6 circle { fill: var(--c6); stroke: var(--c6); }
+.vertex--c7 circle { fill: var(--c7); stroke: var(--c7); }
+
+.vertex--c1 text,
+.vertex--c2 text,
+.vertex--c3 text,
+.vertex--c4 text,
+.vertex--c5 text,
+.vertex--c6 text,
+.vertex--c7 text {
+    fill: #ffffff;
+}
+
+.vertex--drag circle {
+    stroke-dasharray: 4 3;
+}
+
+.vertex--temp circle {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-dasharray: 4 3;
+}
+
+/* ===== Легенда ===== */
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 18px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-secondary);
+    align-items: center;
+}
+
+.legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend__item--components {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.legend__swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+}
+
+.legend__swatch--mst { background: var(--mst); border-color: var(--mst); border-radius: 2px; height: 4px; width: 22px; }
+.legend__swatch--candidate { background: var(--candidate); border-color: var(--candidate); border-radius: 2px; height: 3px; width: 22px; }
+.legend__swatch--regular { background: var(--regular); border-color: var(--regular); border-radius: 2px; height: 2px; width: 22px; }
+.legend__swatch--c1 { background: var(--c1); border-color: var(--c1); }
+.legend__swatch--c2 { background: var(--c2); border-color: var(--c2); }
+.legend__swatch--c3 { background: var(--c3); border-color: var(--c3); }
+.legend__swatch--c4 { background: var(--c4); border-color: var(--c4); }
+.legend__swatch--c5 { background: var(--c5); border-color: var(--c5); }
+
+/* ===== Модальное окно ===== */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal--hidden {
+    display: none;
+}
+
+.modal__content {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 24px;
+    width: 320px;
+    max-width: 90vw;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.modal__title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.modal__subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+    font-family: "JetBrains Mono", monospace;
+}
+
+.modal__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+/* ===== Подвал ===== */
+.footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* ===== Сообщение об ошибке ===== */
+.error-text {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 8px;
+}
